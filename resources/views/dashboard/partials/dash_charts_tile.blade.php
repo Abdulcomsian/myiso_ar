@@ -69,12 +69,12 @@
                two running clocks on one page, and a headline reading 1,547
                days where it should have read how many are in date.
 
-               Its headline is the count still in date, because that is the
-               one number a client can act on; which of them, and when, is
-               the list underneath. */
+               Its headline is how many audits are still on schedule, because
+               that is the one number a client can act on; which of them, and
+               when, is the list underneath. */
             $value    = $d['current'];
-            $sub      = 'من أصل ' . $d['onFile'] . ' ' . ($d['onFile'] == 1 ? 'شهادة مسجّلة' : 'شهادات مسجّلة')
-                      . ' لا تزال سارية';
+            $sub      = 'من أصل ' . $d['onFile'] . ' ' . ($d['onFile'] == 1 ? 'تدقيق' : 'تدقيقات')
+                      . ' لا يزال في الموعد';
         } elseif ($key === 'certificates') {
             /* the headline is the nearest date, whether or not it has gone.
                A client with one certificate lapsed and two in hand should be
@@ -517,8 +517,14 @@
                     <path class="amk-area__line" d="{{ $line }}"></path>
                     @foreach ($ahead as $i => $c)
                         @if ($c['count'] > 0)
-                            <circle class="amk-area__dot" cx="{{ round($ax($i), 1) }}"
-                                    cy="{{ round($ay($c['count']), 1) }}" r="2.5"></circle>
+                            {{-- x2 a hair past x1: a subpath of no length
+                                 at all is drawn here by every browser that
+                                 matters, but not by every browser anywhere,
+                                 and a hundredth of a unit costs nothing. --}}
+                            <line class="amk-area__dot" x1="{{ round($ax($i), 1) }}"
+                                  y1="{{ round($ay($c['count']), 1) }}"
+                                  x2="{{ round($ax($i) + 0.01, 2) }}"
+                                  y2="{{ round($ay($c['count']), 1) }}"></line>
                         @endif
                         <rect class="amk-area__hit"
                               x="{{ round($ax($i) - ($aw / $an) / 2, 1) }}" y="0"
@@ -601,23 +607,39 @@
                            a status hue that is the only thing saying "expired"
                            is a status hue saying nothing. */
                         $state = [
-                            'expired' => ['منتهية',      '&#10005;'],
-                            'soon'    => ['تنتهي قريبًا', '&#33;'],
-                            'current' => ['سارية',       '&#10003;'],
-                            'none'    => ['غير مسجّلة',   '&#8211;'],
+                            'overdue' => ['متأخر', '&#10005;'],
+                            'soon'    => ['موعده قريب', '&#33;'],
+                            'current' => ['في الموعد', '&#10003;'],
+                            'none'    => ['غير مسجّلة', '&#8211;'],
                         ][$c['status']];
 
                         if (!$c['onFile']) {
                             $right = '—';
                             $meta  = 'لا يوجد تاريخ انتهاء مسجّل';
                             $rowTip = $c['label'] . ' — لم يُسجَّل تاريخ انتهاء';
+                        } elseif ($c['expired']) {
+                            /* The certificate itself has gone, so there is
+                               no audit ahead of it to count to. When it
+                               lapsed is the useful thing to say; a
+                               surveillance date invented for a certificate
+                               the client no longer holds would not be. */
+                            $n     = number_format($c['days']);
+                            $right = 'متأخر';
+                            $meta  = 'منتهية · ' . $c['date'];
+                            $rowTip = $c['label'] . ' — انتهت الشهادة في ' . $c['date']
+                                   . '، قبل ' . $n . ' يومًا';
                         } else {
                             $n     = number_format($c['days']);
-                            $right = $c['expired'] ? $n . ' يوم مضى' : $n . ' يوم متبقٍ';
-                            $meta  = $state[0] . ' · ' . $c['date'];
-                            $rowTip = $c['label'] . ' — ' . strtolower($state[0]) . ' · '
-                                   . ($c['expired'] ? 'انتهت في ' . $c['date'] . '، قبل ' . $n . ' يومًا'
-                                                    : 'تنتهي في ' . $c['date'] . '، بعد ' . $n . ' يومًا');
+                            $right = $c['ago'] ? 'متأخر' : $n . ' يوم متبقٍ';
+                            /* The audit date alone. The expiry sat beside it
+                               and was the date the row was NOT counting to,
+                               which made the line twice as long and half as
+                               clear. It is still in the row's hover. */
+                            $meta  = ($c['ago'] ? 'كان موعد التدقيق ' : 'موعد التدقيق ') . $c['auditOn'];
+                            $rowTip = $c['label'] . ' — '
+                                   . ($c['ago'] ? 'كان موعد التدقيق ' . $c['auditOn'] . '، قبل ' . $n . ' يومًا'
+                                                : 'موعد التدقيق ' . $c['auditOn'] . '، بعد ' . $n . ' يومًا')
+                                   . ' · تنتهي الشهادة في ' . $c['date'];
                         }
                     @endphp
                     <li class="amk-cert amk-cert--{{ $c['status'] }}"
@@ -633,21 +655,21 @@
                 @endforeach
             </ul>
             @php
-                $tally = ['current' => 0, 'soon' => 0, 'expired' => 0, 'none' => 0];
+                $tally = ['current' => 0, 'soon' => 0, 'overdue' => 0, 'none' => 0];
                 foreach ($d['rows'] as $c) $tally[$c['status']]++;
             @endphp
             <div class="amk-foot">
                 <div>
-                    <span class="amk-foot__k">سارية</span>
-                    <span class="amk-foot__v">{{ $tally['current'] }}</span>
+                    <span class="amk-foot__k">في الموعد</span>
+                    <span class="amk-foot__v amk-foot__v--current">{{ $tally['current'] }}</span>
                 </div>
                 <div>
-                    <span class="amk-foot__k">تنتهي قريبًا</span>
-                    <span class="amk-foot__v">{{ $tally['soon'] }}</span>
+                    <span class="amk-foot__k">قريبًا</span>
+                    <span class="amk-foot__v amk-foot__v--soon">{{ $tally['soon'] }}</span>
                 </div>
                 <div>
-                    <span class="amk-foot__k">منتهية</span>
-                    <span class="amk-foot__v">{{ $tally['expired'] }}</span>
+                    <span class="amk-foot__k">متأخر</span>
+                    <span class="amk-foot__v amk-foot__v--overdue">{{ $tally['overdue'] }}</span>
                 </div>
             </div>
         @endif
