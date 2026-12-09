@@ -46,7 +46,7 @@ class UserInfoController extends Controller
             if ($r === false || $e === false) continue;
 
             if ($r > $e) {
-                return $label . ': تاريخ التجديد (' . date('j M Y', $r)
+                return $label . ': تاريخ التدقيق الإشرافي (' . date('j M Y', $r)
                      . ') يقع بعد تاريخ انتهاء الشهادة (' . date('j M Y', $e)
                      . '). لا يمكن أن يأتي التدقيق الإشرافي بعد انتهاء الشهادة التي يدقّقها.';
             }
