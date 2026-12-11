@@ -140,7 +140,7 @@
             <table class="am-table" id="amNcTable">
                 <thead>
                     <tr>
-                        <th style="width:60px;">#</th>
+                        <th style="width:60px;">NCR #</th>
                         <th>النوع</th>
                         <th>المورد</th>
                         <th>أبلغ بواسطة</th>
