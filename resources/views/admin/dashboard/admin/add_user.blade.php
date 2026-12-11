@@ -325,6 +325,14 @@
                                     </div>
 
                                     <div class="col-lg-4">
+                                        <label for="iso9001_renewaldate">تاريخ التدقيق الإشرافي المستحق:</label>
+                                        <div class="input-group">
+                                            <input type="text" id="iso9001_renewaldate" name="iso9001_renewaldate"
+                                                class="form-control specialInput" placeholder="mm/dd/yyyy">
+                                        </div>
+                                    </div>
+
+                                    <div class="col-lg-4">
                                         <label for="iso9001_expirydate">تاريخ انتهاء الصلاحية:</label>
                                         <div class="input-group">
                                             <input type="text" id="iso9001_expirydate" name="iso9001_expirydate"
@@ -386,6 +394,14 @@
                                     </div>
 
                                     <div class="col-lg-4">
+                                        <label for="iso14001_renewaldate">تاريخ التدقيق الإشرافي المستحق:</label>
+                                        <div class="input-group">
+                                            <input type="text" id="iso14001_renewaldate" name="iso14001_renewaldate"
+                                                class="form-control specialInput" placeholder="mm/dd/yyyy">
+                                        </div>
+                                    </div>
+
+                                    <div class="col-lg-4">
                                         <label for="iso14001_expirydate">تاريخ انتهاء الصلاحية:</label>
                                         <div class="input-group">
                                             <input type="text" id="iso14001_expirydate" name="iso14001_expirydate"
@@ -443,6 +459,14 @@
                                                 <span class="file-text">اختيار الملف</span>
                                                 <span class="file-chosen">لم يتم اختيار ملف</span>
                                             </label>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-lg-4">
+                                        <label for="iso45001_renewaldate">تاريخ التدقيق الإشرافي المستحق:</label>
+                                        <div class="input-group">
+                                            <input type="text" id="iso45001_renewaldate" name="iso45001_renewaldate"
+                                                class="form-control specialInput" placeholder="mm/dd/yyyy">
                                         </div>
                                     </div>
 
@@ -555,6 +579,18 @@
     <script>
         $(document).ready(function() {
             $('#iso45001_expirydate').datepicker({
+                format: 'mm/dd/yyyy',
+                autoclose: true
+            });
+        });
+    </script>
+
+    {{-- The surveillance dates, on the same picker as the three expiry
+         dates above. One block for all three rather than three more
+         copies of the same four lines. --}}
+    <script>
+        $(document).ready(function() {
+            $('#iso9001_renewaldate, #iso14001_renewaldate, #iso45001_renewaldate').datepicker({
                 format: 'mm/dd/yyyy',
                 autoclose: true
             });
